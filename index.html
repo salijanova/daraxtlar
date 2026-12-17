@@ -29,40 +29,70 @@
     .header {
       background: var(--card);
       border-bottom: 1px solid var(--border);
-      padding: 16px;
+      padding: 12px 14px;
       text-align: center;
     }
 
     .header h1 {
-      margin: 0 0 5px;
-      font-size: clamp(18px, 4.5vw, 24px);
+      margin: 0 0 3px;
+      font-size: clamp(17px, 4.4vw, 23px);
       color: var(--text);
       line-height: 1.25;
     }
 
     .header .subtitle {
       margin: 0;
-      font-size: clamp(13px, 3.2vw, 14.5px);
+      font-size: clamp(12.5px, 3.1vw, 14px);
       font-weight: 600;
       color: var(--primary);
     }
 
-    .header .about-text {
+    .about-details {
       max-width: 900px;
-      margin: 10px auto 0;
-      font-size: clamp(12px, 3vw, 13px);
-      color: #334155;
-      line-height: 1.55;
+      margin: 8px auto 0;
       text-align: left;
       background: #f8fafc;
       border: 1px solid #e2e8f0;
-      border-radius: 10px;
-      padding: 10px 14px;
+      border-radius: 8px;
+      padding: 6px 10px;
+      font-size: 12.5px;
+      color: #334155;
+    }
+
+    .about-details summary {
+      cursor: pointer;
+      font-weight: 600;
+      color: #1e293b;
+      user-select: none;
+      list-style: none;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .about-details summary::-webkit-details-marker { display: none; }
+
+    .about-details summary::after {
+      content: "▾";
+      font-size: 13px;
+      color: var(--muted);
+    }
+
+    .about-details[open] summary::after {
+      content: "▴";
+    }
+
+    .about-body {
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px dashed #cbd5e1;
+      line-height: 1.5;
     }
 
     .container {
       max-width: 1200px;
-      margin: 16px auto 0;
+      margin: 14px auto 0;
       padding: 0 12px 28px;
       display: grid;
       grid-template-columns: minmax(300px, 390px) minmax(0, 1fr);
@@ -294,11 +324,14 @@
 <div class="header">
   <h1>Daraxtlar va o‘rmonlar: xossalari hamda elementlarini aniqlash</h1>
   <p class="subtitle">Diskret tuzilmalar fanidan interaktiv tahlil va modellashtirish dasturi</p>
-  <p class="about-text">
-    <b>Qanday yaratildi:</b> Yagona <code>.html</code> fayl ko‘rinishida tayyorlandi — tuzilishi HTML, dizayni CSS, grafik chizish (Canvas) hamda graf nazariyasi algoritmlari (BFS komponentlarni ajratish, sikl tekshirish va invariant formulalar) JavaScript tilida yozilgan, brauzerda 100% oflayn ishlaydi.<br>
-    <b>Nima qila oladi:</b> Kiritilgan uchlar (<i>V</i>) va qirralar (<i>E</i>) asosida grafning <b>daraxt</b>, <b>o‘rmon</b> yoki <b>siklli graf</b> ekanligini aniqlaydi; uchlar soni (<i>n</i>), qirralar soni (<i>m</i>), o‘rmondagi daraxtlar soni (<i>k = n − m</i>), barglar, ichki va yakkalangan uchlar hamda har bir uch darajasini hisoblab, har bir komponentni alohida rangda vizual tasvirlaydi.<br>
-    <b>Dasturni</b> takomillashtirish yuzasidan taklif yoki fikr-mulohazalar bo‘lsa, muallifga murojaat qilishingiz mumkin — <b>Muallif:</b> Solijonova M | <b>Email:</b> madinam1323@gmail.com.
-  </p>
+  <details class="about-details">
+    <summary>Dastur haqida ma’lumot va muallif</summary>
+    <div class="about-body">
+      <b>Qanday yaratildi:</b> Yagona <code>.html</code> fayl ko‘rinishida tayyorlandi — tuzilishi HTML, dizayni CSS, grafik chizish (Canvas) hamda graf nazariyasi algoritmlari (BFS komponentlarni ajratish, sikl tekshirish va invariant formulalar) JavaScript tilida yozilgan, brauzerda 100% oflayn ishlaydi.<br>
+      <b>Nima qila oladi:</b> Kiritilgan uchlar (<i>V</i>) va qirralar (<i>E</i>) asosida grafning <b>daraxt</b>, <b>o‘rmon</b> yoki <b>siklli graf</b> ekanligini aniqlaydi; uchlar soni (<i>n</i>), qirralar soni (<i>m</i>), o‘rmondagi daraxtlar soni (<i>k = n − m</i>), barglar, ichki va yakkalangan uchlar hamda har bir uch darajasini hisoblab, har bir komponentni alohida rangda vizual tasvirlaydi.<br>
+      <b>Taklif va fikr-mulohazalar uchun:</b> <b>Muallif:</b> Solijonova M | <b>Email:</b> gulcapcap854@gmail.com
+    </div>
+  </details>
 </div>
 
 <div class="container">
