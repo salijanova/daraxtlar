@@ -1,0 +1,795 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Daraxtlar va o‘rmonlar — Interaktiv tahlil dasturi</title>
+  <style>
+    :root {
+      --bg: #f1f5f9;
+      --card: #ffffff;
+      --text: #0f172a;
+      --muted: #475569;
+      --border: #cbd5e1;
+      --primary: #1d4ed8;
+      --primary-hover: #1e40af;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      margin: 0;
+      font-family: "Segoe UI", system-ui, -apple-system, Tahoma, Arial, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    .header {
+      background: var(--card);
+      border-bottom: 1px solid var(--border);
+      padding: 16px;
+      text-align: center;
+    }
+
+    .header h1 {
+      margin: 0 0 5px;
+      font-size: clamp(18px, 4.5vw, 24px);
+      color: var(--text);
+      line-height: 1.25;
+    }
+
+    .header .subtitle {
+      margin: 0;
+      font-size: clamp(13px, 3.2vw, 14.5px);
+      font-weight: 600;
+      color: var(--primary);
+    }
+
+    .header .about-text {
+      max-width: 900px;
+      margin: 10px auto 0;
+      font-size: clamp(12px, 3vw, 13px);
+      color: #334155;
+      line-height: 1.55;
+      text-align: left;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 10px;
+      padding: 10px 14px;
+    }
+
+    .container {
+      max-width: 1200px;
+      margin: 16px auto 0;
+      padding: 0 12px 28px;
+      display: grid;
+      grid-template-columns: minmax(300px, 390px) minmax(0, 1fr);
+      gap: 16px;
+      align-items: start;
+    }
+
+    @media (max-width: 900px) {
+      .container {
+        grid-template-columns: 1fr;
+        padding: 0 10px 24px;
+      }
+    }
+
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 15px;
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+      min-width: 0;
+    }
+
+    .card h2 {
+      margin: 0 0 12px;
+      font-size: clamp(15px, 3.8vw, 16.5px);
+      color: var(--text);
+      border-bottom: 1px solid #e2e8f0;
+      padding-bottom: 8px;
+    }
+
+    label {
+      display: block;
+      font-size: 13.5px;
+      font-weight: 600;
+      margin: 11px 0 5px;
+      color: #1e293b;
+    }
+
+    input[type="text"], textarea {
+      width: 100%;
+      padding: 9px 11px;
+      border: 1px solid #94a3b8;
+      border-radius: 8px;
+      font-size: 14px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      color: var(--text);
+      background: #fff;
+    }
+
+    textarea {
+      resize: vertical;
+      min-height: 72px;
+    }
+
+    .hint {
+      font-size: 12px;
+      color: var(--muted);
+      margin-top: 4px;
+    }
+
+    .btn-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    button {
+      min-height: 40px;
+      padding: 8px 13px;
+      border: none;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s ease, transform 0.08s ease;
+    }
+
+    button:active { transform: scale(0.98); }
+
+    .btn-primary {
+      flex: 1 1 160px;
+      background: var(--primary);
+      color: #fff;
+    }
+
+    .btn-primary:hover { background: var(--primary-hover); }
+
+    .btn-preset {
+      flex: 1 1 auto;
+      background: #e2e8f0;
+      color: var(--text);
+    }
+
+    .btn-preset:hover { background: #cbd5e1; }
+
+    .status-badge {
+      display: inline-block;
+      padding: 7px 12px;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 13.5px;
+      margin-bottom: 10px;
+    }
+
+    .status-tree { background: #dcfce7; color: #166534; border: 1px solid #86efac; }
+    .status-forest { background: #dbeafe; color: #1e40af; border: 1px solid #93c5fd; }
+    .status-cycle { background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 8px;
+      margin: 10px 0;
+    }
+
+    .stat-box {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 9px 10px;
+    }
+
+    .stat-box .val {
+      font-size: 18px;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .stat-box .lbl {
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .info-list {
+      font-size: 13.5px;
+      margin: 10px 0 0;
+      padding-left: 18px;
+    }
+
+    .info-list li { margin-bottom: 6px; }
+
+    .canvas-wrap {
+      width: 100%;
+      position: relative;
+    }
+
+    canvas {
+      width: 100%;
+      height: 410px;
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      display: block;
+      touch-action: none;
+      cursor: grab;
+    }
+
+    canvas.dragging { cursor: grabbing; }
+
+    .canvas-tip {
+      margin-top: 6px;
+      font-size: 12px;
+      color: var(--muted);
+      text-align: right;
+    }
+
+    .legend {
+      margin-top: 10px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      font-size: 12.5px;
+    }
+
+    .legend-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      padding: 5px 9px;
+      border-radius: 7px;
+      max-width: 100%;
+      word-break: break-word;
+    }
+
+    .dot {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      display: inline-block;
+      flex-shrink: 0;
+    }
+
+    .theory-box {
+      margin-top: 14px;
+      background: #f8fafc;
+      border-left: 4px solid var(--primary);
+      padding: 11px 14px;
+      font-size: 13px;
+      border-radius: 0 8px 8px 0;
+    }
+
+    .table-scroll {
+      overflow-x: auto;
+      margin-top: 10px;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+      min-width: 260px;
+    }
+
+    th, td {
+      border: 1px solid var(--border);
+      padding: 6px 8px;
+      text-align: center;
+    }
+
+    th { background: #f1f5f9; }
+  </style>
+</head>
+<body>
+
+<div class="header">
+  <h1>Daraxtlar va o‘rmonlar: xossalari hamda elementlarini aniqlash</h1>
+  <p class="subtitle">Diskret tuzilmalar fanidan interaktiv tahlil va modellashtirish dasturi</p>
+  <p class="about-text">
+    <b>Qanday yaratildi:</b> Yagona <code>.html</code> fayl ko‘rinishida tayyorlandi — tuzilishi HTML, dizayni CSS, grafik chizish (Canvas) hamda graf nazariyasi algoritmlari (BFS komponentlarni ajratish, sikl tekshirish va invariant formulalar) JavaScript tilida yozilgan, brauzerda 100% oflayn ishlaydi.<br>
+    <b>Nima qila oladi:</b> Kiritilgan uchlar (<i>V</i>) va qirralar (<i>E</i>) asosida grafning <b>daraxt</b>, <b>o‘rmon</b> yoki <b>siklli graf</b> ekanligini aniqlaydi; uchlar soni (<i>n</i>), qirralar soni (<i>m</i>), o‘rmondagi daraxtlar soni (<i>k = n − m</i>), barglar, ichki va yakkalangan uchlar hamda har bir uch darajasini hisoblab, har bir komponentni alohida rangda vizual tasvirlaydi.<br>
+    <b>Dasturni</b> takomillashtirish yuzasidan taklif yoki fikr-mulohazalar bo‘lsa, muallifga murojaat qilishingiz mumkin — <b>Muallif:</b> Solijonova M | <b>Email:</b> madinam1323@gmail.com.
+  </p>
+</div>
+
+<div class="container">
+  <div class="card">
+    <h2>1. Graf ma’lumotlarini kiritish</h2>
+
+    <div class="btn-group" style="margin-top:0;">
+      <button type="button" class="btn-preset" onclick="loadPreset('tree')">Misol 1: Daraxt</button>
+      <button type="button" class="btn-preset" onclick="loadPreset('forest')">Misol 2: O‘rmon (3 ta daraxt)</button>
+      <button type="button" class="btn-preset" onclick="loadPreset('cycle')">Misol 3: Siklli graf</button>
+    </div>
+
+    <label for="verticesInput">Uchlar to‘plami V (vergul bilan):</label>
+    <input type="text" id="verticesInput" value="A, B, C, D, E, F, G" />
+    <div class="hint">Masalan: A, B, C, D, E, F, G (yoki 1, 2, 3, 4, 5)</div>
+
+    <label for="edgesInput">Qirralar to‘plami E (vergul yoki yangi qator bilan):</label>
+    <textarea id="edgesInput">A-B, A-C, B-D, B-E, C-F, C-G</textarea>
+    <div class="hint">Format: A-B, B-C (yo‘nalmagan qirralar)</div>
+
+    <div class="btn-group">
+      <button type="button" class="btn-primary" onclick="analyzeGraph()">Tahlil qilish va chizish</button>
+      <button type="button" class="btn-preset" onclick="resetPositions()">Joyini tiklash</button>
+      <button type="button" class="btn-preset" onclick="clearGraph()">Tozalash</button>
+    </div>
+
+    <h2 style="margin-top:18px;">2. Tahlil natijalari</h2>
+    <div id="statusArea"></div>
+
+    <div class="stats-grid">
+      <div class="stat-box">
+        <div class="val" id="statN">0</div>
+        <div class="lbl">Uchlar soni (n = |V|)</div>
+      </div>
+      <div class="stat-box">
+        <div class="val" id="statM">0</div>
+        <div class="lbl">Qirralar soni (m = |E|)</div>
+      </div>
+      <div class="stat-box">
+        <div class="val" id="statK">0</div>
+        <div class="lbl">Bog‘lanish komponentlari (k)</div>
+      </div>
+      <div class="stat-box">
+        <div class="val" id="statFormula">0</div>
+        <div class="lbl">Formula bo‘yicha (n − m)</div>
+      </div>
+    </div>
+
+    <ul class="info-list" id="elementsList"></ul>
+    <div id="degreeTableWrap"></div>
+  </div>
+
+  <div class="card">
+    <h2>3. Grafning vizual ko‘rinishi (komponentlar ranglar bo‘yicha)</h2>
+    <div class="canvas-wrap">
+      <canvas id="graphCanvas"></canvas>
+    </div>
+    <div class="canvas-tip">Maslahat: tugunlarni barmoq yoki sichqoncha bilan sudrab ko‘chirish mumkin</div>
+    <div class="legend" id="legendBox"></div>
+
+    <div class="theory-box">
+      <b>Nazariy eslatma (asosiy xossalar va bog‘lanishlar):</b>
+      <ul style="margin:6px 0 0; padding-left:18px;">
+        <li><b>Daraxt:</b> bog‘langan va siklga ega bo‘lmagan graf. Unda har doim <code>m = n − 1</code> tenglik bajariladi va <code>n ≥ 2</code> bo‘lsa kamida 2 ta barg mavjud bo‘ladi.</li>
+        <li><b>O‘rmon:</b> siklga ega bo‘lmagan graf (bir nechta bog‘lanmagan daraxtlar to‘plami). O‘rmondagi daraxtlar soni <code>k = n − m</code> formulasi bilan aniqlanadi.</li>
+        <li><b>Darajalar xossasi:</b> har qanday grafda uchlar darajalari yig‘indisi qirralar sonining ikkilanganiga teng: <code>∑ deg(v) = 2m</code>.</li>
+      </ul>
+    </div>
+  </div>
+</div>
+
+<script>
+  const COLORS = [
+    "#1d4ed8", "#15803d", "#b45309", "#7e22ce",
+    "#be123c", "#0f766e", "#4338ca", "#c2410c"
+  ];
+
+  const canvas = document.getElementById("graphCanvas");
+  const ctx = canvas.getContext("2d");
+
+  let viewW = 760;
+  let viewH = 410;
+  let lastGraph = { vertices: [], edges: [], adj: {}, components: [] };
+  let positions = {};
+  let customPositions = {};
+  let draggedNode = null;
+  let dragOffset = { x: 0, y: 0 };
+
+  function clamp(val, min, max) {
+    return Math.max(min, Math.min(max, val));
+  }
+
+  function syncCanvasSize(levelCount) {
+    const rect = canvas.getBoundingClientRect();
+    const cssW = Math.max(260, Math.round(rect.width || 760));
+    const baseH = window.innerWidth <= 600 ? 340 : 410;
+    const neededH = levelCount && levelCount > 4 ? Math.min(620, baseH + (levelCount - 4) * 58) : baseH;
+
+    canvas.style.height = neededH + "px";
+    const dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+    viewW = cssW;
+    viewH = neededH;
+    canvas.width = Math.round(cssW * dpr);
+    canvas.height = Math.round(neededH * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+
+  function loadPreset(type) {
+    customPositions = {};
+    if (type === "tree") {
+      document.getElementById("verticesInput").value = "A, B, C, D, E, F, G";
+      document.getElementById("edgesInput").value = "A-B, A-C, B-D, B-E, C-F, C-G";
+    } else if (type === "forest") {
+      document.getElementById("verticesInput").value = "A, B, C, D, E, F, G, H, I";
+      document.getElementById("edgesInput").value = "A-B, A-C, B-D, E-F, F-G, H-I";
+    } else if (type === "cycle") {
+      document.getElementById("verticesInput").value = "1, 2, 3, 4, 5, 6";
+      document.getElementById("edgesInput").value = "1-2, 2-3, 3-4, 4-1, 4-5, 5-6";
+    }
+    analyzeGraph();
+  }
+
+  function resetPositions() {
+    customPositions = {};
+    renderStoredGraph();
+  }
+
+  function clearGraph() {
+    customPositions = {};
+    document.getElementById("verticesInput").value = "";
+    document.getElementById("edgesInput").value = "";
+    analyzeGraph();
+  }
+
+  function parseGraph() {
+    const vRaw = document.getElementById("verticesInput").value;
+    const eRaw = document.getElementById("edgesInput").value;
+
+    const vertexSet = new Set();
+    vRaw.split(/[,;\n]+/).map(s => s.trim()).filter(Boolean).forEach(v => vertexSet.add(v));
+
+    const edges = [];
+    const edgeKeys = new Set();
+    let hasSelfLoop = false;
+    let hasParallel = false;
+
+    eRaw.split(/[,;\n]+/).map(s => s.trim()).filter(Boolean).forEach(item => {
+      const clean = item.replace(/->|=>/g, "-");
+      const parts = clean.split(/[-–—\s]+/).map(x => x.trim()).filter(Boolean);
+      if (parts.length === 2) {
+        const [u, v] = parts;
+        vertexSet.add(u);
+        vertexSet.add(v);
+        if (u === v) {
+          hasSelfLoop = true;
+        }
+        const key = [u, v].sort().join("::");
+        if (edgeKeys.has(key)) {
+          hasParallel = true;
+        } else {
+          edgeKeys.add(key);
+          edges.push([u, v]);
+        }
+      }
+    });
+
+    const vertices = Array.from(vertexSet);
+    const adj = {};
+    vertices.forEach(v => adj[v] = []);
+    edges.forEach(([u, v]) => {
+      if (u !== v) {
+        adj[u].push(v);
+        adj[v].push(u);
+      }
+    });
+
+    return { vertices, edges, adj, hasSelfLoop, hasParallel };
+  }
+
+  function analyzeGraph() {
+    const { vertices, edges, adj, hasSelfLoop, hasParallel } = parseGraph();
+    const n = vertices.length;
+    const m = edges.length;
+
+    const visited = new Set();
+    const components = [];
+    let hasCycle = hasSelfLoop || hasParallel;
+
+    for (const start of vertices) {
+      if (!visited.has(start)) {
+        const compVertices = [];
+        let compEdgeEndpoints = 0;
+        const queue = [start];
+        visited.add(start);
+
+        while (queue.length > 0) {
+          const curr = queue.shift();
+          compVertices.push(curr);
+          compEdgeEndpoints += adj[curr].length;
+
+          for (const nxt of adj[curr]) {
+            if (!visited.has(nxt)) {
+              visited.add(nxt);
+              queue.push(nxt);
+            }
+          }
+        }
+
+        const compEdges = compEdgeEndpoints / 2;
+        if (compEdges >= compVertices.length) {
+          hasCycle = true;
+        }
+        components.push({
+          vertices: compVertices,
+          edgesCount: compEdges,
+          isTree: compEdges === compVertices.length - 1
+        });
+      }
+    }
+
+    const k = components.length;
+    const formulaK = n - m;
+
+    const statusArea = document.getElementById("statusArea");
+    if (n === 0) {
+      statusArea.innerHTML = '<span class="status-badge status-forest">Bo‘sh graf (uchlar kiritilmagan)</span>';
+    } else if (!hasCycle && k === 1) {
+      statusArea.innerHTML = '<span class="status-badge status-tree">✔ Bu graf — DARAXT (bog‘langan va siklsiz, m = n − 1)</span>';
+    } else if (!hasCycle && k > 1) {
+      statusArea.innerHTML = '<span class="status-badge status-forest">✔ Bu graf — O‘RMON (' + k + ' ta daraxtdan iborat siklsiz graf)</span>';
+    } else {
+      statusArea.innerHTML = '<span class="status-badge status-cycle">✖ Daraxt ham, o‘rmon ham EMAS (grafda sikl mavjud)</span>';
+    }
+
+    document.getElementById("statN").textContent = n;
+    document.getElementById("statM").textContent = m;
+    document.getElementById("statK").textContent = k;
+    document.getElementById("statFormula").textContent = n === 0 ? 0 : formulaK;
+
+    const leaves = [];
+    const internal = [];
+    const isolated = [];
+    let degSum = 0;
+
+    vertices.forEach(v => {
+      const d = adj[v].length;
+      degSum += d;
+      if (d === 0) isolated.push(v);
+      else if (d === 1) leaves.push(v);
+      else internal.push(v);
+    });
+
+    const elementsList = document.getElementById("elementsList");
+    elementsList.innerHTML =
+      '<li><b>Barglar (deg = 1):</b> ' + (leaves.length ? leaves.join(", ") + ' (' + leaves.length + ' ta)' : 'yo‘q') + '</li>' +
+      '<li><b>Ichki uchlar (deg ≥ 2):</b> ' + (internal.length ? internal.join(", ") + ' (' + internal.length + ' ta)' : 'yo‘q') + '</li>' +
+      '<li><b>Yakkalangan uchlar (deg = 0):</b> ' + (isolated.length ? isolated.join(", ") + ' (' + isolated.length + ' ta)' : 'yo‘q') + '</li>' +
+      '<li><b>Darajalar yig‘indisi:</b> ∑ deg(v) = ' + degSum + ' (2m = ' + (2 * m) + ')</li>' +
+      '<li><b>O‘rmondagi daraxtlar soni:</b> ' + (
+        !hasCycle && n > 0
+          ? 'k = n − m = ' + n + ' − ' + m + ' = <b>' + formulaK + ' ta daraxt</b>'
+          : (n === 0 ? '—' : 'Grafda sikl borligi sababli k = n − m formulasi o‘rinli emas (komponentlar soni: ' + k + ')')
+      ) + '</li>';
+
+    const tableWrap = document.getElementById("degreeTableWrap");
+    if (n > 0) {
+      let rows = vertices.map(v => {
+        const d = adj[v].length;
+        const role = d === 0 ? "Yakkalangan (1 uchli daraxt)" : (d === 1 ? "Barg" : "Ichki uch");
+        return '<tr><td><b>' + v + '</b></td><td>' + d + '</td><td>' + role + '</td></tr>';
+      }).join("");
+      tableWrap.innerHTML =
+        '<div class="table-scroll"><table><thead><tr><th>Uch (v)</th><th>Darajasi deg(v)</th><th>Turi / roli</th></tr></thead><tbody>' +
+        rows + '</tbody></table></div>';
+    } else {
+      tableWrap.innerHTML = "";
+    }
+
+    lastGraph = { vertices, edges, adj, components };
+    computeLayout(true);
+    drawGraph();
+  }
+
+  function computeLayout(forceRecompute) {
+    const { vertices, adj, components } = lastGraph;
+    if (!vertices.length) {
+      syncCanvasSize(1);
+      positions = {};
+      return;
+    }
+
+    let maxLevels = 1;
+    const compLevels = components.map(comp => {
+      const levels = [];
+      const seen = new Set();
+      let currentLevel = [comp.vertices[0]];
+      seen.add(comp.vertices[0]);
+
+      while (currentLevel.length > 0) {
+        levels.push(currentLevel);
+        const nextLevel = [];
+        for (const u of currentLevel) {
+          for (const nxt of adj[u]) {
+            if (!seen.has(nxt)) {
+              seen.add(nxt);
+              nextLevel.push(nxt);
+            }
+          }
+        }
+        currentLevel = nextLevel;
+      }
+      if (levels.length > maxLevels) maxLevels = levels.length;
+      return levels;
+    });
+
+    syncCanvasSize(maxLevels);
+
+    const radius = viewW < 420 ? 15 : 18;
+    const padX = radius + 12;
+    const padY = radius + 24;
+    const cols = Math.max(1, components.length);
+    const useStackedCols = viewW < 540 && cols > 2;
+    const gridCols = useStackedCols ? 2 : cols;
+    const gridRows = useStackedCols ? Math.ceil(cols / 2) : 1;
+
+    const sectorW = viewW / gridCols;
+    const sectorH = viewH / gridRows;
+
+    const nextPos = {};
+    components.forEach((comp, idx) => {
+      const levels = compLevels[idx];
+      const gx = idx % gridCols;
+      const gy = Math.floor(idx / gridCols);
+      const sx0 = gx * sectorW;
+      const sy0 = gy * sectorH;
+
+      const usableH = Math.max(40, sectorH - padY * 2);
+      const levelStepY = levels.length > 1 ? usableH / (levels.length - 1) : 0;
+
+      levels.forEach((lvlNodes, lIdx) => {
+        const y = levels.length === 1 ? sy0 + sectorH / 2 : sy0 + padY + lIdx * levelStepY;
+        const innerW = Math.max(40, sectorW - 24);
+        const stepX = innerW / (lvlNodes.length + 1);
+
+        lvlNodes.forEach((node, nIdx) => {
+          const autoX = clamp(sx0 + 12 + stepX * (nIdx + 1), padX, viewW - padX);
+          const autoY = clamp(y, padY, viewH - padY);
+          if (!forceRecompute && customPositions[node]) {
+            nextPos[node] = {
+              x: clamp(customPositions[node].x, padX, viewW - padX),
+              y: clamp(customPositions[node].y, padY, viewH - padY)
+            };
+          } else {
+            nextPos[node] = { x: autoX, y: autoY };
+          }
+        });
+      });
+    });
+
+    positions = nextPos;
+  }
+
+  function drawGraph() {
+    const { vertices, edges, adj, components } = lastGraph;
+    ctx.clearRect(0, 0, viewW, viewH);
+
+    const legendBox = document.getElementById("legendBox");
+    legendBox.innerHTML = "";
+
+    if (vertices.length === 0) {
+      ctx.fillStyle = "#64748b";
+      ctx.font = "14px Segoe UI, sans-serif";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText("Grafni chizish uchun chap tomondan uchlar va qirralarni kiriting", viewW / 2, viewH / 2);
+      return;
+    }
+
+    const compColorMap = {};
+    components.forEach((comp, idx) => {
+      const color = COLORS[idx % COLORS.length];
+      comp.vertices.forEach(v => compColorMap[v] = color);
+
+      legendBox.innerHTML +=
+        '<div class="legend-item">' +
+          '<span class="dot" style="background:' + color + ';"></span>' +
+          '<span><b>' + (idx + 1) + '-komponent (' + (comp.isTree ? "Daraxt" : "Siklli") + '):</b> {' + comp.vertices.join(", ") + '}</span>' +
+        '</div>';
+    });
+
+    const radius = viewW < 420 ? 15 : 18;
+
+    edges.forEach(([u, v]) => {
+      const p1 = positions[u];
+      const p2 = positions[v];
+      if (!p1 || !p2) return;
+      ctx.beginPath();
+      ctx.moveTo(p1.x, p1.y);
+      ctx.lineTo(p2.x, p2.y);
+      ctx.strokeStyle = compColorMap[u] || "#475569";
+      ctx.lineWidth = 2.4;
+      ctx.stroke();
+    });
+
+    vertices.forEach(v => {
+      const p = positions[v];
+      if (!p) return;
+      const isLeaf = adj[v].length === 1;
+
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, radius, 0, Math.PI * 2);
+      ctx.fillStyle = "#ffffff";
+      ctx.fill();
+      ctx.lineWidth = isLeaf ? 3.4 : 2.4;
+      ctx.strokeStyle = compColorMap[v] || "#1d4ed8";
+      ctx.stroke();
+
+      ctx.fillStyle = "#0f172a";
+      ctx.font = "bold " + (viewW < 420 ? "12px" : "13.5px") + " Segoe UI, sans-serif";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText(v, p.x, p.y);
+    });
+  }
+
+  function renderStoredGraph() {
+    computeLayout(false);
+    drawGraph();
+  }
+
+  function getPointerPos(e) {
+    const rect = canvas.getBoundingClientRect();
+    return {
+      x: e.clientX - rect.left,
+      y: e.clientY - rect.top
+    };
+  }
+
+  canvas.addEventListener("pointerdown", function(e) {
+    const pos = getPointerPos(e);
+    const radius = viewW < 420 ? 19 : 22;
+
+    for (let i = lastGraph.vertices.length - 1; i >= 0; i--) {
+      const v = lastGraph.vertices[i];
+      const p = positions[v];
+      if (!p) continue;
+      const dx = pos.x - p.x;
+      const dy = pos.y - p.y;
+      if (dx * dx + dy * dy <= radius * radius) {
+        draggedNode = v;
+        dragOffset = { x: dx, y: dy };
+        canvas.setPointerCapture(e.pointerId);
+        canvas.classList.add("dragging");
+        break;
+      }
+    }
+  });
+
+  canvas.addEventListener("pointermove", function(e) {
+    if (!draggedNode) return;
+    const pos = getPointerPos(e);
+    const radius = viewW < 420 ? 15 : 18;
+    const padX = radius + 12;
+    const padY = radius + 24;
+
+    const nx = clamp(pos.x - dragOffset.x, padX, viewW - padX);
+    const ny = clamp(pos.y - dragOffset.y, padY, viewH - padY);
+    positions[draggedNode] = { x: nx, y: ny };
+    customPositions[draggedNode] = { x: nx, y: ny };
+    drawGraph();
+  });
+
+  function releaseDrag(e) {
+    if (!draggedNode) return;
+    draggedNode = null;
+    canvas.classList.remove("dragging");
+    if (e && canvas.hasPointerCapture && canvas.hasPointerCapture(e.pointerId)) {
+      canvas.releasePointerCapture(e.pointerId);
+    }
+  }
+
+  canvas.addEventListener("pointerup", releaseDrag);
+  canvas.addEventListener("pointercancel", releaseDrag);
+
+  window.addEventListener("resize", function() {
+    renderStoredGraph();
+  });
+
+  analyzeGraph();
+</script>
+
+</body>
+</html>
